@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+PORT="${PORT:-10000}"
+case "$PORT" in
+    ''|*[!0-9]*) echo "PORT must be a numeric port" >&2; exit 1 ;;
+esac
+
+sed -i "s/^Listen .*/Listen 0.0.0.0:${PORT}/" /etc/apache2/ports.conf
+sed -i "s#<VirtualHost \\*:.*>#<VirtualHost *:${PORT}>#" /etc/apache2/sites-available/000-default.conf
+
+mkdir -p \
+    /var/run/apache2 \
+    /var/log/apache2 \
+    /var/www/html/storage/framework/cache \
+    /var/www/html/storage/framework/sessions \
+    /var/www/html/storage/framework/views \
+    /var/www/html/storage/logs \
+    /var/www/html/bootstrap/cache
+
+chown -R www-data:www-data \
+    /var/run/apache2 \
+    /var/log/apache2 \
+    /var/www/html/storage \
+    /var/www/html/bootstrap/cache
+
+chmod -R ug+rwX \
+    /var/www/html/storage \
+    /var/www/html/bootstrap/cache
+
+cd /var/www/html
+
+gosu www-data:www-data php artisan package:discover --ansi
+gosu www-data:www-data php artisan config:cache
+gosu www-data:www-data php artisan route:cache
+gosu www-data:www-data php artisan view:cache
+
+exec gosu www-data:www-data apache2 -D FOREGROUND
