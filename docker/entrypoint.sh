@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+. /etc/apache2/envvars
 
 PORT="${PORT:-10000}"
 case "$PORT" in
