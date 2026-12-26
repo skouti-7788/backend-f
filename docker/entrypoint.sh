@@ -34,6 +34,18 @@ chmod -R ug+rwX \
 cd /var/www/html
 
 gosu www-data:www-data php artisan package:discover --ansi
+gosu www-data:www-data sh -c '
+p="${MYSQL_ATTR_SSL_CA:-}"
+if [ -z "$p" ]; then
+  echo "SSL_CA_CHECK=unset"
+elif [ ! -f "$p" ]; then
+  echo "SSL_CA_CHECK=missing"
+elif [ -r "$p" ]; then
+  echo "SSL_CA_CHECK=readable"
+else
+  echo "SSL_CA_CHECK=unreadable"
+fi
+'
 gosu www-data:www-data php artisan config:cache
 gosu www-data:www-data php artisan route:cache
 gosu www-data:www-data php artisan view:cache
