@@ -11,8 +11,9 @@ sed -i "s/^Listen .*/Listen 0.0.0.0:${PORT}/" /etc/apache2/ports.conf
 sed -i "s#<VirtualHost \\*:.*>#<VirtualHost *:${PORT}>#" /etc/apache2/sites-available/000-default.conf
 
 mkdir -p \
-    /var/run/apache2 \
-    /var/log/apache2 \
+    "$APACHE_RUN_DIR" \
+    "$APACHE_LOCK_DIR" \
+    "$APACHE_LOG_DIR" \
     /var/www/html/storage/framework/cache \
     /var/www/html/storage/framework/sessions \
     /var/www/html/storage/framework/views \
@@ -20,8 +21,9 @@ mkdir -p \
     /var/www/html/bootstrap/cache
 
 chown -R www-data:www-data \
-    /var/run/apache2 \
-    /var/log/apache2 \
+    "$APACHE_RUN_DIR" \
+    "$APACHE_LOCK_DIR" \
+    "$APACHE_LOG_DIR" \
     /var/www/html/storage \
     /var/www/html/bootstrap/cache
 

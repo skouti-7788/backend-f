@@ -2,6 +2,8 @@ FROM php:8.3-apache
 
 ENV APACHE_RUN_USER=www-data \
     APACHE_RUN_GROUP=www-data \
+    APACHE_RUN_DIR=/var/run/apache2 \
+    APACHE_LOCK_DIR=/var/lock/apache2 \
     PORT=10000
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -47,9 +49,11 @@ RUN rm -rf .env .env.* vendor storage/logs storage/framework/cache storage/frame
     && chmod -R ug+rwX storage bootstrap/cache
 
 COPY docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
+COPY docker/apache/docker-logging.conf /etc/apache2/conf-available/docker-logging.conf
 
 RUN a2dissite 000-default >/dev/null 2>&1 || true \
     && a2ensite 000-default \
+    && a2enconf docker-logging \
     && a2enmod rewrite headers \
     && sed -i 's/^Listen 80$/Listen 10000/' /etc/apache2/ports.conf \
     && sed -i 's#__PORT__#10000#g' /etc/apache2/sites-available/000-default.conf
