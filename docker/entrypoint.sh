@@ -38,4 +38,4 @@ gosu www-data:www-data php artisan config:cache
 gosu www-data:www-data php artisan route:cache
 gosu www-data:www-data php artisan view:cache
 
-exec gosu www-data:www-data apache2 -D FOREGROUND
+exec apache2-foreground
